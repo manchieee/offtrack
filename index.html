@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0a0a">
+<title>OFFTRACK — 収支</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;900&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0a; --panel:#141414; --panel2:#1c1c1c; --line:#2a2a2a;
+    --red:#e10600; --red-dim:#7a0a06; --txt:#f2f2f2; --mut:#8a8a8a; --green:#19c37d;
+    --sans:'Archivo',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    --disp:'Anton',Impact,sans-serif; --narrow:'Archivo Narrow',var(--sans);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:16px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;padding-bottom:60px}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(circle at 80% -10%,rgba(225,6,0,.12),transparent 45%);}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px;position:relative;z-index:1}
+
+  /* header */
+  header{border-bottom:2px solid var(--red);background:linear-gradient(180deg,#111,#0a0a0a);}
+  .hd{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0 14px;flex-wrap:wrap}
+  .logo{font-family:var(--disp);font-size:clamp(30px,7vw,48px);letter-spacing:1px;line-height:.9;
+    display:flex;align-items:baseline;gap:10px}
+  .logo b{color:var(--red);transform:skewX(-8deg);display:inline-block}
+  .logo .tm{font-size:.4em;color:var(--mut);transform:translateY(-1.4em);font-family:var(--sans);font-weight:700}
+  .tag{font-family:var(--narrow);font-weight:700;text-transform:uppercase;letter-spacing:3px;
+    font-size:11px;color:var(--mut)}
+  .tag .seat{color:var(--red)}
+  .checker{height:6px;background:repeating-linear-gradient(90deg,#fff 0 10px,#000 10px 20px);opacity:.85}
+
+  /* KPI strip */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;position:relative;overflow:hidden}
+  .kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red)}
+  .kpi .lab{font-family:var(--narrow);text-transform:uppercase;letter-spacing:2px;font-size:11px;color:var(--mut)}
+  .kpi .val{font-family:var(--disp);font-size:clamp(20px,4.4vw,30px);margin-top:4px;letter-spacing:.5px}
+  .kpi .val.pos{color:var(--green)} .kpi .val.neg{color:var(--red)}
+  .kpi small{font-family:var(--sans);font-weight:700;font-size:.55em;color:var(--mut);margin-left:3px}
+
+  .grid{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  .card h2{font-family:var(--narrow);text-transform:uppercase;letter-spacing:2px;font-size:13px;color:var(--mut);
+    padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+
+  /* event list */
+  .ev{padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between;
+    align-items:center;gap:8px;transition:background .12s}
+  .ev:hover{background:var(--panel2)} .ev.on{background:var(--panel2);box-shadow:inset 3px 0 0 var(--red)}
+  .ev .nm{font-weight:700;font-size:15px}
+  .ev .mt{font-size:12px;color:var(--mut);font-family:var(--narrow)}
+  .ev .pl{font-family:var(--disp);font-size:15px}
+  .ev .pl.pos{color:var(--green)} .ev .pl.neg{color:var(--red)}
+  .empty{padding:24px 16px;color:var(--mut);font-size:14px;text-align:center}
+
+  /* buttons / inputs */
+  button{font-family:var(--sans);cursor:pointer;border:none;border-radius:8px;font-weight:700}
+  .btn{background:var(--red);color:#fff;padding:9px 14px;font-size:14px;letter-spacing:.5px}
+  .btn:hover{background:#ff1a14} .btn.ghost{background:transparent;color:var(--mut);border:1px solid var(--line)}
+  .btn.ghost:hover{color:#fff;border-color:var(--mut)}
+  .btn.sm{padding:6px 10px;font-size:12px}
+  input,select{font-family:var(--sans);background:#0e0e0e;border:1px solid var(--line);color:var(--txt);
+    border-radius:8px;padding:10px 11px;font-size:15px;width:100%}
+  input:focus,select:focus{outline:none;border-color:var(--red)}
+  label{display:block;font-size:12px;color:var(--mut);font-family:var(--narrow);text-transform:uppercase;
+    letter-spacing:1px;margin-bottom:4px}
+
+  /* per-event P/L */
+  .pl-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px}
+  .pl-strip>div{background:var(--panel2);padding:11px 10px;text-align:center}
+  .pl-strip .lab{font-family:var(--narrow);text-transform:uppercase;letter-spacing:1px;font-size:10px;color:var(--mut)}
+  .pl-strip .v{font-family:var(--disp);font-size:18px;margin-top:3px}
+  .pl-strip .v.pos{color:var(--green)} .pl-strip .v.neg{color:var(--red)}
+
+  /* entry form */
+  .form{display:grid;grid-template-columns:110px 1fr 130px auto;gap:10px;padding:0 16px 14px;align-items:end}
+  .seg{display:flex;background:#0e0e0e;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{flex:1;background:transparent;color:var(--mut);padding:9px 0;font-size:13px;border-radius:0}
+  .seg button.on{background:var(--red);color:#fff}
+
+  /* entries table */
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px 16px;text-align:left;font-size:14px;border-bottom:1px solid var(--line)}
+  th{font-family:var(--narrow);text-transform:uppercase;letter-spacing:1px;font-size:11px;color:var(--mut)}
+  td.amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+  .pill{font-size:11px;font-family:var(--narrow);font-weight:700;padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.5px}
+  .pill.sales{background:rgba(25,195,125,.15);color:var(--green)}
+  .pill.cost{background:rgba(225,6,0,.15);color:#ff6b66}
+  .pill.exp{background:rgba(255,255,255,.08);color:#cfcfcf}
+  .del{background:transparent;color:#555;font-size:16px;padding:2px 6px}
+  .del:hover{color:var(--red)}
+
+  .foot{margin:26px 0 10px;text-align:center;color:#555;font-size:12px;font-family:var(--narrow);letter-spacing:1px}
+  @media(max-width:760px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .grid{grid-template-columns:1fr}
+    .form{grid-template-columns:1fr 1fr}
+    .pl-strip{grid-template-columns:repeat(3,1fr)}
+    th.hide,td.hide{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="hd">
+      <div class="logo"><span>OFF<b>TRACK</b></span><span class="tm">™ EST.2025</span></div>
+      <div class="tag"><span class="seat">●</span> PLEASE FASTEN YOUR SEATBELT</div>
+    </div>
+  </div>
+  <div class="checker"></div>
+</header>
+
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><div class="lab">総売上</div><div class="val" id="k-sales">¥0</div></div>
+    <div class="kpi"><div class="lab">総利益</div><div class="val" id="k-profit">¥0</div></div>
+    <div class="kpi"><div class="lab">イベント数</div><div class="val" id="k-events">0</div></div>
+    <div class="kpi"><div class="lab">平均利益 / 回</div><div class="val" id="k-avg">¥0</div></div>
+  </div>
+
+  <div class="grid">
+    <!-- events -->
+    <div class="card">
+      <h2>イベント <button class="btn sm" onclick="newEvent()">＋ 新規</button></h2>
+      <div id="evlist"></div>
+    </div>
+
+    <!-- detail -->
+    <div class="card" id="detail">
+      <h2 id="d-title">イベントを選択 / 作成</h2>
+      <div id="d-body">
+        <div class="empty">左の「＋ 新規」からイベントを作って、チケット・ドリンク・ハコ代・出演料・仕入れを記録。<br>利益が自動で出る。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h2>全イベント収支 <button class="btn sm ghost" onclick="exportCSV()">CSV書き出し</button></h2>
+    <div id="summary"></div>
+  </div>
+
+  <div class="foot">OFFTRACK — このデータはこの端末（ブラウザ）に保存されます。Tak個人用。</div>
+</div>
+
+<script>
+const CATS={
+  '売上':['チケット(前売)','チケット(当日)','ドリンク','物販','その他'],
+  '原価':['酒・ドリンク仕入','物販仕入','フード仕入','その他'],
+  '経費':['ハコ代','DJ出演料','宣伝・フライヤー','機材','交通費','その他'],
+};
+const KEY='offtrack_data_v1';
+let DB=load(), sel=null, formType='売上';
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{events:[],entries:[]}}catch(e){return{events:[],entries:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(DB))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function yen(n){return '¥'+Math.round(n).toLocaleString('ja-JP')}
+function sumT(eid,t){return DB.entries.filter(e=>e.eventId===eid&&e.type===t).reduce((a,e)=>a+(+e.amount||0),0)}
+function profit(eid){return sumT(eid,'売上')-sumT(eid,'原価')-sumT(eid,'経費')}
+
+function newEvent(){
+  const nm=prompt('イベント名は？（例：OFFTRACK vol.1）');if(!nm)return;
+  const d=prompt('日付は？（例：2026/7/12）','')||'';
+  const v=prompt('会場・ハコは？','')||'';
+  const ev={id:uid(),name:nm,date:d,venue:v};
+  DB.events.unshift(ev);save();sel=ev.id;render();
+}
+function delEvent(id){
+  if(!confirm('このイベントと記録を全部消す？'))return;
+  DB.events=DB.events.filter(e=>e.id!==id);
+  DB.entries=DB.entries.filter(e=>e.eventId!==id);
+  if(sel===id)sel=null;save();render();
+}
+function addEntry(){
+  if(!sel)return;
+  const cat=document.getElementById('f-cat').value;
+  const amt=+document.getElementById('f-amt').value;
+  const memo=document.getElementById('f-memo').value.trim();
+  if(!amt||amt<=0){alert('金額を入れてね');return;}
+  DB.entries.push({id:uid(),eventId:sel,type:formType,category:cat,amount:amt,memo});
+  save();
+  document.getElementById('f-amt').value='';document.getElementById('f-memo').value='';
+  render();document.getElementById('f-amt').focus();
+}
+function delEntry(id){DB.entries=DB.entries.filter(e=>e.id!==id);save();render();}
+function setType(t){formType=t;renderDetail();}
+
+function render(){renderKPI();renderList();renderDetail();renderSummary();}
+
+function renderKPI(){
+  const ts=DB.events.reduce((a,e)=>a+sumT(e.id,'売上'),0);
+  const tp=DB.events.reduce((a,e)=>a+profit(e.id),0);
+  const n=DB.events.length;
+  document.getElementById('k-sales').textContent=yen(ts);
+  const kp=document.getElementById('k-profit');kp.textContent=yen(tp);
+  kp.className='val '+(tp>0?'pos':tp<0?'neg':'');
+  document.getElementById('k-events').textContent=n;
+  document.getElementById('k-avg').textContent=yen(n?tp/n:0);
+}
+function renderList(){
+  const el=document.getElementById('evlist');
+  if(!DB.events.length){el.innerHTML='<div class="empty">まだイベントが無いよ</div>';return;}
+  el.innerHTML=DB.events.map(e=>{
+    const p=profit(e.id);
+    return `<div class="ev ${e.id===sel?'on':''}" onclick="sel='${e.id}';render()">
+      <div><div class="nm">${esc(e.name)}</div><div class="mt">${esc(e.date||'')} ${e.venue?'· '+esc(e.venue):''}</div></div>
+      <div class="pl ${p>0?'pos':p<0?'neg':''}">${yen(p)}</div></div>`;
+  }).join('');
+}
+function renderDetail(){
+  const t=document.getElementById('d-title'),b=document.getElementById('d-body');
+  if(!sel||!DB.events.find(e=>e.id===sel)){t.textContent='イベントを選択 / 作成';
+    b.innerHTML='<div class="empty">左の「＋ 新規」からイベントを作って記録を始める。</div>';return;}
+  const ev=DB.events.find(e=>e.id===sel);
+  const s=sumT(sel,'売上'),c=sumT(sel,'原価'),x=sumT(sel,'経費'),p=s-c-x;
+  const rate=s?(c/s*100):0;
+  t.innerHTML=`${esc(ev.name)} <button class="btn sm ghost" onclick="delEvent('${ev.id}')">削除</button>`;
+  const opts=CATS[formType].map(c=>`<option>${c}</option>`).join('');
+  const rows=DB.entries.filter(e=>e.eventId===sel).map(e=>{
+    const cls=e.type==='売上'?'sales':e.type==='原価'?'cost':'exp';
+    return `<tr><td><span class="pill ${cls}">${e.type}</span></td><td>${esc(e.category)}</td>
+      <td class="hide">${esc(e.memo||'')}</td>
+      <td class="amt">${yen(e.amount)}</td><td style="text-align:right"><button class="del" onclick="delEntry('${e.id}')">✕</button></td></tr>`;
+  }).join('')||'<tr><td colspan="5" class="empty" style="padding:18px">まだ記録なし</td></tr>';
+  b.innerHTML=`
+    <div class="pl-strip">
+      <div><div class="lab">売上</div><div class="v">${yen(s)}</div></div>
+      <div><div class="lab">原価</div><div class="v">${yen(c)}</div></div>
+      <div><div class="lab">経費</div><div class="v">${yen(x)}</div></div>
+      <div><div class="lab">利益</div><div class="v ${p>0?'pos':p<0?'neg':''}">${yen(p)}</div></div>
+      <div><div class="lab">原価率</div><div class="v">${rate.toFixed(1)}%</div></div>
+    </div>
+    <div style="padding:0 16px 4px"><div class="seg">
+      ${['売上','原価','経費'].map(tp=>`<button class="${tp===formType?'on':''}" onclick="setType('${tp}')">${tp}</button>`).join('')}
+    </div></div>
+    <div class="form">
+      <div><label>区分</label><div style="font-family:var(--disp);font-size:20px;padding-top:2px">${formType}</div></div>
+      <div><label>項目</label><select id="f-cat">${opts}</select></div>
+      <div><label>金額(円)</label><input id="f-amt" type="number" inputmode="numeric" placeholder="0"></div>
+      <div><button class="btn" onclick="addEntry()">＋ 追加</button></div>
+      <div style="grid-column:1/-1"><label>メモ（任意）</label><input id="f-memo" placeholder="例：前売り40枚 / Jäger 1ケース"></div>
+    </div>
+    <table><thead><tr><th>区分</th><th>項目</th><th class="hide">メモ</th><th class="amt">金額</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+  const amt=document.getElementById('f-amt');
+  if(amt)amt.addEventListener('keydown',e=>{if(e.key==='Enter')addEntry();});
+}
+function renderSummary(){
+  const el=document.getElementById('summary');
+  if(!DB.events.length){el.innerHTML='<div class="empty">イベントを作るとここに一覧が出る</div>';return;}
+  const rows=DB.events.map(e=>{
+    const s=sumT(e.id,'売上'),c=sumT(e.id,'原価'),x=sumT(e.id,'経費'),p=s-c-x;
+    return `<tr><td><b>${esc(e.name)}</b></td><td class="hide">${esc(e.date||'')}</td>
+      <td class="amt">${yen(s)}</td><td class="amt hide">${yen(c)}</td><td class="amt hide">${yen(x)}</td>
+      <td class="amt" style="color:${p>0?'var(--green)':p<0?'var(--red)':'inherit'}">${yen(p)}</td></tr>`;
+  }).join('');
+  const TS=DB.events.reduce((a,e)=>a+sumT(e.id,'売上'),0);
+  const TC=DB.events.reduce((a,e)=>a+sumT(e.id,'原価'),0);
+  const TX=DB.events.reduce((a,e)=>a+sumT(e.id,'経費'),0);
+  const TP=TS-TC-TX;
+  el.innerHTML=`<table><thead><tr><th>イベント</th><th class="hide">日付</th><th class="amt">売上</th>
+    <th class="amt hide">原価</th><th class="amt hide">経費</th><th class="amt">利益</th></tr></thead>
+    <tbody>${rows}<tr style="border-top:2px solid var(--red)">
+    <td><b>合計</b></td><td class="hide"></td><td class="amt">${yen(TS)}</td>
+    <td class="amt hide">${yen(TC)}</td><td class="amt hide">${yen(TX)}</td>
+    <td class="amt" style="color:${TP>0?'var(--green)':'var(--red)'}"><b>${yen(TP)}</b></td></tr></tbody></table>`;
+}
+function exportCSV(){
+  let rows=[['イベント','日付','会場','区分','項目','金額','メモ']];
+  DB.events.forEach(ev=>{
+    DB.entries.filter(e=>e.eventId===ev.id).forEach(e=>{
+      rows.push([ev.name,ev.date||'',ev.venue||'',e.type,e.category,e.amount,e.memo||'']);
+    });
+  });
+  const csv='﻿'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='offtrack_収支_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+render();
+</script>
+</body>
+</html>
